@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathematics Academy Admin Dashboard</title>
+  <script>
+    // Get JWT token from localStorage (set after admin login)
+    let token = localStorage.getItem('adminToken');
+
+    async function fetchBookings() {
+      if (!token) return alert('Please login first');
+
+      try {
+        const res = await fetch('/api/bookings', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Failed to fetch bookings');
+
+        const bookings = await res.json();
+        const rows = document.getElementById('rows');
+        rows.innerHTML = '';
+
+        bookings.forEach(b => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-b';
+          tr.innerHTML = `
+            <td class="p-2">${b._id}</td>
+            <td class="p-2">${b.type}</td>
+            <td class="p-2">${b.name}</td>
+            <td class="p-2">${b.phone}</td>
+            <td class="p-2">${b.program}</td>
+            <td class="p-2">${b.mode || b.slot || '-'}</td>
+            <td class="p-2">${new Date(b.date).toLocaleDateString()}</td>
+            <td class="p-2">${b.notes || '-'}</td>
+            <td class="p-2">${b.status}</td>
+          `;
+          rows.appendChild(tr);
+        });
+      } catch (err) {
+        console.error(err);
+        alert(err.message);
+      }
+    }
+
+    window.onload = fetchBookings;
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- Header -->
+  <header class="bg-indigo-600 text-white py-4 text-center text-xl font-bold">
+    Mathematics Academy Admin Dashboard
+  </header>
+
+  <main class="max-w-6xl mx-auto p-6">
+    <!-- Bookings Title -->
+    <h2 class="text-2xl font-bold mb-4">Bookings</h2>
+
+    <!-- Search + Refresh -->
+    <div class="flex items-center justify-between mb-4">
+      <input 
+        type="text" 
+        placeholder="Search by name, program..." 
+        class="w-full max-w-md border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+      <button 
+        onclick="fetchBookings()" 
+        class="ml-4 px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700"
+      >
+        Refresh
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto border rounded-lg bg-white shadow">
+      <table class="min-w-full text-left">
+        <thead class="bg-slate-100">
+          <tr>
+            <th class="p-3">ID</th>
+            <th class="p-3">Type</th>
+            <th class="p-3">Name</th>
+            <th class="p-3">Phone</th>
+            <th class="p-3">Program</th>
+            <th class="p-3">Mode/Slot</th>
+            <th class="p-3">Date</th>
+            <th class="p-3">Notes</th>
+            <th class="p-3">Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows" class="bg-white"></tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
